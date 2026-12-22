@@ -112,13 +112,13 @@ class MarketRequireCommand extends Command
         // request market api
         $app = App::withTrashed()->where('fskey', $this->argument('fskey'))->first();
         if ($app) {
-            $appResponse = Http::market()->get('/api/open-source/v3/upgrade', [
+            $appResponse = Http::market()->get('/api/v3/upgrade', [
                 'fskey' => $app->fskey,
                 'version' => $app->version,
                 'upgradeCode' => $app->upgrade_code,
             ]);
         } else {
-            $appResponse = Http::market()->get('/api/open-source/v3/download', [
+            $appResponse = Http::market()->get('/api/v3/download', [
                 'fskey' => $this->argument('fskey'),
             ]);
         }

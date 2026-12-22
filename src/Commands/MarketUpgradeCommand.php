@@ -40,7 +40,7 @@ class MarketUpgradeCommand extends MarketRequireCommand
         $app = $this->getApp();
 
         // request market api
-        $appResponse = Http::market()->get('/api/open-source/v3/upgrade', [
+        $appResponse = Http::market()->get('/api/v3/upgrade', [
             'fskey' => $app->fskey,
             'version' => $app->version,
             'upgradeCode' => $app->upgrade_code,

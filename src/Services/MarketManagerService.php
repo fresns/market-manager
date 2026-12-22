@@ -19,29 +19,30 @@ class MarketManagerService
     public function appDownload(array $wordBody)
     {
         if (empty($wordBody['fskey'])) {
-            return $this->failure('fskey cannot be empty');
+            return $this->failure(21005, 'fskey cannot be empty');
         }
 
         $app = App::withTrashed()->where('fskey', $wordBody['fskey'])->first();
         if ($app) {
-            $appResponse = Http::market()->get('/api/open-source/v3/upgrade', [
+            $appResponse = Http::market()->get('/api/v3/upgrade', [
                 'fskey' => $app->fskey,
                 'version' => $app->version,
                 'upgradeCode' => $app->upgrade_code,
                 'type' => 'download',
             ]);
         } else {
-            $appResponse = Http::market()->get('/api/open-source/v3/download', [
+            $appResponse = Http::market()->get('/api/v3/download', [
                 'fskey' => $wordBody['fskey'],
                 'type' => 'download',
             ]);
         }
 
-        if (! $appResponse) {
-            return $this->failure('Fresns Marketplace request failed, no response message received.');
+        // a response without code is not from the market api (e.g. 404 page or proxy error)
+        if ($appResponse->failed() || is_null($appResponse->json('code'))) {
+            return $this->failure(12000, 'Error: request failed (host or api)');
         }
 
-        if ($appResponse->json('code') == 0) {
+        if ($appResponse->json('code') === 0) {
             $data = $appResponse->json('data');
 
             $result = collect($data)->only([
